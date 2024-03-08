@@ -563,7 +563,7 @@ fps.start();
 let default_room = JSON.stringify(_designSimpleJson);
 let startY = 0;
 let panelWidths = 200;
-let uxInterfaceHeight = 450;
+let uxInterfaceHeight = 290;
 let subPanelsHeight = 460;
 let floor_textures = _floorTexturesJson; //['default'];
 let floor_texture_keys = Object.keys(floor_textures);
@@ -1033,15 +1033,21 @@ if (!opts.widget) {
     settingsViewer3d = (0, _quicksettingsDefault.default).create(0, 0, "Viewer 3D", app_parent);
     settingsSelectedWall3D = (0, _quicksettingsDefault.default).create(0, 0, "Wall", app_parent);
     settingsSelectedRoom3D = (0, _quicksettingsDefault.default).create(0, 0, "Room", app_parent);
-    uxInterface.addButton("Switch Viewer", switchViewer);
+    // uxInterface.addButton("Switch Viewer", switchViewer);
     uxInterface.addHTML("Current View", "Floorplanning");
     uxInterface.addFileChooser("Load Design", "Load Design", ".blueprint3d", loadBlueprint3DDesign);
     uxInterface.addFileChooser("Load SVG", "Load SVG", ".svg", loadSVGDesign);
+    settingsViewer2d.hide();
     uxInterface.addButton("Save Design", saveBlueprint3DDesign);
-    uxInterface.addButton("Export as GLTF", saveBlueprint3D);
-    uxInterface.addButton("Export Project (blueprint-py)", exportDesignAsPackage);
+    // uxInterface.addButton("Export as GLTF", saveBlueprint3D);
+    // uxInterface.addButton("Export Project (blueprint-py)", exportDesignAsPackage);
     uxInterface.addButton("Reset", blueprint3d.model.reset.bind(blueprint3d.model));
-    uxInterface.addFileChooser("Load Locked Design", "Load Locked Design", ".blueprint3d", loadLockedBlueprint3DDesign);
+    // uxInterface.addFileChooser(
+    //   "Load Locked Design",
+    //   "Load Locked Design",
+    //   ".blueprint3d",
+    //   loadLockedBlueprint3DDesign
+    // );
     settingsViewer2d.addButton("Draw Mode", switchViewer2DToDraw);
     settingsViewer2d.addButton("Move Mode", switchViewer2DToMove);
     settingsViewer2d.addButton("Transform Mode", switchViewer2DToTransform);
