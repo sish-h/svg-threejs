@@ -725,6 +725,120 @@ function loadBlueprint3DDesign(filedata) {
     };
     reader.readAsText(filedata);
 }
+function loadSVGDesign(filedata) {
+    let reader = new FileReader();
+    reader.onload = function(event) {
+        let dataSvg = event.target.result;
+        var parser = new DOMParser();
+        var doc = parser.parseFromString(dataSvg, "image/svg+xml");
+        var rulerObj = doc.querySelectorAll("#ruler line")[0];
+        var rulerVal = 10 / Math.sqrt(Math.pow(rulerObj.getAttribute("x1") - rulerObj.getAttribute("x2"), 2) + Math.pow(rulerObj.getAttribute("y1") - rulerObj.getAttribute("y2"), 2));
+        var internObj = Array.prototype.slice.call(doc.querySelectorAll("#internals_x5F_sagamore line.st1"));
+        var walls = [];
+        var corners = {};
+        // var room = "";
+        console.log("internObj", internObj.length);
+        for(var i = 0; i < internObj.length; i++){
+            walls.push({
+                corner1: i + "1",
+                corner2: i + "2",
+                frontTexture: {
+                    color: "#FFFFFF",
+                    repeat: 300,
+                    normalmap: "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_normal.jpg",
+                    roughnessmap: "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_roughness.jpg",
+                    colormap: "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_basecolor.jpg",
+                    ambientmap: "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_ambientOcclusion.jpg",
+                    bumpmap: "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_height.png",
+                    emissive: "#000000",
+                    reflective: 0.5,
+                    shininess: 0.5
+                },
+                backTexture: {
+                    color: "#FFFFFF",
+                    repeat: 300,
+                    normalmap: "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_normal.jpg",
+                    roughnessmap: "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_roughness.jpg",
+                    colormap: "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_basecolor.jpg",
+                    ambientmap: "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_ambientOcclusion.jpg",
+                    bumpmap: "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_height.png",
+                    emissive: "#000000",
+                    reflective: 0.5,
+                    shininess: 0.5
+                },
+                wallType: "STRAIGHT",
+                a: {
+                    x: 0,
+                    y: 0
+                },
+                b: {
+                    x: 0,
+                    y: 0
+                },
+                thickness: 0.2
+            });
+            corners[i + "1"] = {
+                x: internObj[i].getAttribute("x1") * rulerVal,
+                y: internObj[i].getAttribute("y1") * rulerVal,
+                elevation: 2.59
+            };
+            corners[i + "2"] = {
+                x: internObj[i].getAttribute("x2") * rulerVal,
+                y: internObj[i].getAttribute("y2") * rulerVal,
+                elevation: 2.59
+            };
+        // if (i != internObj.length - 1) {
+        //   room += i + "1" + "," + i + "2" + ",";
+        // } else {
+        //   room += i + "1" + "," + i + "2";
+        // }
+        }
+        console.log("internObj len", internObj.length);
+        // room = room.toString();
+        var planData = {
+            floorplan: {
+                version: "2.0.1a",
+                corners: corners,
+                walls: walls,
+                rooms: {
+                    room: {
+                        name: "A New Room"
+                    }
+                },
+                wallTextures: [],
+                floorTextures: {},
+                newFloorTextures: {
+                    room: {
+                        color: "#FFFFFF",
+                        emissive: "#181818",
+                        repeat: 300,
+                        ambientmap: "textures/Floor/Marble_Tiles_001/Marble_Tiles_001_ambientOcclusion.jpg",
+                        colormap: "textures/Floor/Marble_Tiles_001/Marble_Tiles_001_basecolor.jpg",
+                        roughnessmap: "textures/Floor/Marble_Tiles_001/Marble_Tiles_001_roughness.jpg",
+                        normalmap: "textures/Floor/Marble_Tiles_001/Marble_Tiles_001_normal.jpg",
+                        reflective: 0.5,
+                        shininess: 0.5
+                    }
+                },
+                carbonSheet: {},
+                boundary: {
+                    points: [],
+                    style: {
+                        type: "color",
+                        color: "#00FF00",
+                        repeat: 50,
+                        colormap: null
+                    }
+                },
+                units: "m"
+            },
+            items: []
+        };
+        console.log("planData", planData);
+        blueprint3d.model.loadSerialized(JSON.stringify(planData));
+    };
+    reader.readAsText(filedata);
+}
 function loadLockedBlueprint3DDesign(filedata) {
     let reader = new FileReader();
     reader.onload = function(event) {
@@ -922,6 +1036,7 @@ if (!opts.widget) {
     uxInterface.addButton("Switch Viewer", switchViewer);
     uxInterface.addHTML("Current View", "Floorplanning");
     uxInterface.addFileChooser("Load Design", "Load Design", ".blueprint3d", loadBlueprint3DDesign);
+    uxInterface.addFileChooser("Load SVG", "Load SVG", ".svg", loadSVGDesign);
     uxInterface.addButton("Save Design", saveBlueprint3DDesign);
     uxInterface.addButton("Export as GLTF", saveBlueprint3D);
     uxInterface.addButton("Export Project (blueprint-py)", exportDesignAsPackage);
@@ -984,9 +1099,9 @@ if (!opts.widget) {
 }
 
 },{"jszip":"gA3EN","file-saver":"3ILQE","fps-now":"b7D4j","./scripts/blueprint.js":"exFl6","./scripts/core/events.js":"ad3kL","./scripts/core/configuration.js":"8TLwI","./scripts/core/constants.js":"72kwC","quicksettings":"9CIhs","./scripts/core/dimensioning.js":"2SWk5","./scripts/ParametricsInterface.js":"clK8D","./floor_textures.json":"lFNnH","./wall_textures.json":"5rkfh","./designSimple.json":"33piK","@parcel/transformer-js/src/esmodule-helpers.js":"gkKU3"}],"gA3EN":[function(require,module,exports) {
+var process = require("process");
 var Buffer = require("buffer").Buffer;
 var global = arguments[3];
-var process = require("process");
 /*!
 
 JSZip v3.10.1 - A JavaScript class for generating and reading zip files
@@ -4353,7 +4468,152 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     ])(10);
 });
 
-},{"buffer":"fCgem","process":"d5jf4"}],"fCgem":[function(require,module,exports) {
+},{"process":"d5jf4","buffer":"fCgem"}],"d5jf4":[function(require,module,exports) {
+// shim for using process in browser
+var process = module.exports = {};
+// cached from whatever global is present so that test runners that stub it
+// don't break things.  But we need to wrap it in a try catch in case it is
+// wrapped in strict mode code which doesn't define any globals.  It's inside a
+// function because try/catches deoptimize in certain engines.
+var cachedSetTimeout;
+var cachedClearTimeout;
+function defaultSetTimout() {
+    throw new Error("setTimeout has not been defined");
+}
+function defaultClearTimeout() {
+    throw new Error("clearTimeout has not been defined");
+}
+(function() {
+    try {
+        if (typeof setTimeout === "function") cachedSetTimeout = setTimeout;
+        else cachedSetTimeout = defaultSetTimout;
+    } catch (e) {
+        cachedSetTimeout = defaultSetTimout;
+    }
+    try {
+        if (typeof clearTimeout === "function") cachedClearTimeout = clearTimeout;
+        else cachedClearTimeout = defaultClearTimeout;
+    } catch (e1) {
+        cachedClearTimeout = defaultClearTimeout;
+    }
+})();
+function runTimeout(fun) {
+    if (cachedSetTimeout === setTimeout) //normal enviroments in sane situations
+    return setTimeout(fun, 0);
+    // if setTimeout wasn't available but was latter defined
+    if ((cachedSetTimeout === defaultSetTimout || !cachedSetTimeout) && setTimeout) {
+        cachedSetTimeout = setTimeout;
+        return setTimeout(fun, 0);
+    }
+    try {
+        // when when somebody has screwed with setTimeout but no I.E. maddness
+        return cachedSetTimeout(fun, 0);
+    } catch (e) {
+        try {
+            // When we are in I.E. but the script has been evaled so I.E. doesn't trust the global object when called normally
+            return cachedSetTimeout.call(null, fun, 0);
+        } catch (e1) {
+            // same as above but when it's a version of I.E. that must have the global object for 'this', hopfully our context correct otherwise it will throw a global error
+            return cachedSetTimeout.call(this, fun, 0);
+        }
+    }
+}
+function runClearTimeout(marker) {
+    if (cachedClearTimeout === clearTimeout) //normal enviroments in sane situations
+    return clearTimeout(marker);
+    // if clearTimeout wasn't available but was latter defined
+    if ((cachedClearTimeout === defaultClearTimeout || !cachedClearTimeout) && clearTimeout) {
+        cachedClearTimeout = clearTimeout;
+        return clearTimeout(marker);
+    }
+    try {
+        // when when somebody has screwed with setTimeout but no I.E. maddness
+        return cachedClearTimeout(marker);
+    } catch (e) {
+        try {
+            // When we are in I.E. but the script has been evaled so I.E. doesn't  trust the global object when called normally
+            return cachedClearTimeout.call(null, marker);
+        } catch (e1) {
+            // same as above but when it's a version of I.E. that must have the global object for 'this', hopfully our context correct otherwise it will throw a global error.
+            // Some versions of I.E. have different rules for clearTimeout vs setTimeout
+            return cachedClearTimeout.call(this, marker);
+        }
+    }
+}
+var queue = [];
+var draining = false;
+var currentQueue;
+var queueIndex = -1;
+function cleanUpNextTick() {
+    if (!draining || !currentQueue) return;
+    draining = false;
+    if (currentQueue.length) queue = currentQueue.concat(queue);
+    else queueIndex = -1;
+    if (queue.length) drainQueue();
+}
+function drainQueue() {
+    if (draining) return;
+    var timeout = runTimeout(cleanUpNextTick);
+    draining = true;
+    var len = queue.length;
+    while(len){
+        currentQueue = queue;
+        queue = [];
+        while(++queueIndex < len)if (currentQueue) currentQueue[queueIndex].run();
+        queueIndex = -1;
+        len = queue.length;
+    }
+    currentQueue = null;
+    draining = false;
+    runClearTimeout(timeout);
+}
+process.nextTick = function(fun) {
+    var args = new Array(arguments.length - 1);
+    if (arguments.length > 1) for(var i = 1; i < arguments.length; i++)args[i - 1] = arguments[i];
+    queue.push(new Item(fun, args));
+    if (queue.length === 1 && !draining) runTimeout(drainQueue);
+};
+// v8 likes predictible objects
+function Item(fun, array) {
+    this.fun = fun;
+    this.array = array;
+}
+Item.prototype.run = function() {
+    this.fun.apply(null, this.array);
+};
+process.title = "browser";
+process.browser = true;
+process.env = {};
+process.argv = [];
+process.version = ""; // empty string to avoid regexp issues
+process.versions = {};
+function noop() {}
+process.on = noop;
+process.addListener = noop;
+process.once = noop;
+process.off = noop;
+process.removeListener = noop;
+process.removeAllListeners = noop;
+process.emit = noop;
+process.prependListener = noop;
+process.prependOnceListener = noop;
+process.listeners = function(name) {
+    return [];
+};
+process.binding = function(name) {
+    throw new Error("process.binding is not supported");
+};
+process.cwd = function() {
+    return "/";
+};
+process.chdir = function(dir) {
+    throw new Error("process.chdir is not supported");
+};
+process.umask = function() {
+    return 0;
+};
+
+},{}],"fCgem":[function(require,module,exports) {
 /*!
  * The buffer module from node.js, for the browser.
  *
@@ -5948,151 +6208,6 @@ exports.write = function(buffer, value, offset, isLE, mLen, nBytes) {
     buffer[offset + i - d] |= s * 128;
 };
 
-},{}],"d5jf4":[function(require,module,exports) {
-// shim for using process in browser
-var process = module.exports = {};
-// cached from whatever global is present so that test runners that stub it
-// don't break things.  But we need to wrap it in a try catch in case it is
-// wrapped in strict mode code which doesn't define any globals.  It's inside a
-// function because try/catches deoptimize in certain engines.
-var cachedSetTimeout;
-var cachedClearTimeout;
-function defaultSetTimout() {
-    throw new Error("setTimeout has not been defined");
-}
-function defaultClearTimeout() {
-    throw new Error("clearTimeout has not been defined");
-}
-(function() {
-    try {
-        if (typeof setTimeout === "function") cachedSetTimeout = setTimeout;
-        else cachedSetTimeout = defaultSetTimout;
-    } catch (e) {
-        cachedSetTimeout = defaultSetTimout;
-    }
-    try {
-        if (typeof clearTimeout === "function") cachedClearTimeout = clearTimeout;
-        else cachedClearTimeout = defaultClearTimeout;
-    } catch (e1) {
-        cachedClearTimeout = defaultClearTimeout;
-    }
-})();
-function runTimeout(fun) {
-    if (cachedSetTimeout === setTimeout) //normal enviroments in sane situations
-    return setTimeout(fun, 0);
-    // if setTimeout wasn't available but was latter defined
-    if ((cachedSetTimeout === defaultSetTimout || !cachedSetTimeout) && setTimeout) {
-        cachedSetTimeout = setTimeout;
-        return setTimeout(fun, 0);
-    }
-    try {
-        // when when somebody has screwed with setTimeout but no I.E. maddness
-        return cachedSetTimeout(fun, 0);
-    } catch (e) {
-        try {
-            // When we are in I.E. but the script has been evaled so I.E. doesn't trust the global object when called normally
-            return cachedSetTimeout.call(null, fun, 0);
-        } catch (e1) {
-            // same as above but when it's a version of I.E. that must have the global object for 'this', hopfully our context correct otherwise it will throw a global error
-            return cachedSetTimeout.call(this, fun, 0);
-        }
-    }
-}
-function runClearTimeout(marker) {
-    if (cachedClearTimeout === clearTimeout) //normal enviroments in sane situations
-    return clearTimeout(marker);
-    // if clearTimeout wasn't available but was latter defined
-    if ((cachedClearTimeout === defaultClearTimeout || !cachedClearTimeout) && clearTimeout) {
-        cachedClearTimeout = clearTimeout;
-        return clearTimeout(marker);
-    }
-    try {
-        // when when somebody has screwed with setTimeout but no I.E. maddness
-        return cachedClearTimeout(marker);
-    } catch (e) {
-        try {
-            // When we are in I.E. but the script has been evaled so I.E. doesn't  trust the global object when called normally
-            return cachedClearTimeout.call(null, marker);
-        } catch (e1) {
-            // same as above but when it's a version of I.E. that must have the global object for 'this', hopfully our context correct otherwise it will throw a global error.
-            // Some versions of I.E. have different rules for clearTimeout vs setTimeout
-            return cachedClearTimeout.call(this, marker);
-        }
-    }
-}
-var queue = [];
-var draining = false;
-var currentQueue;
-var queueIndex = -1;
-function cleanUpNextTick() {
-    if (!draining || !currentQueue) return;
-    draining = false;
-    if (currentQueue.length) queue = currentQueue.concat(queue);
-    else queueIndex = -1;
-    if (queue.length) drainQueue();
-}
-function drainQueue() {
-    if (draining) return;
-    var timeout = runTimeout(cleanUpNextTick);
-    draining = true;
-    var len = queue.length;
-    while(len){
-        currentQueue = queue;
-        queue = [];
-        while(++queueIndex < len)if (currentQueue) currentQueue[queueIndex].run();
-        queueIndex = -1;
-        len = queue.length;
-    }
-    currentQueue = null;
-    draining = false;
-    runClearTimeout(timeout);
-}
-process.nextTick = function(fun) {
-    var args = new Array(arguments.length - 1);
-    if (arguments.length > 1) for(var i = 1; i < arguments.length; i++)args[i - 1] = arguments[i];
-    queue.push(new Item(fun, args));
-    if (queue.length === 1 && !draining) runTimeout(drainQueue);
-};
-// v8 likes predictible objects
-function Item(fun, array) {
-    this.fun = fun;
-    this.array = array;
-}
-Item.prototype.run = function() {
-    this.fun.apply(null, this.array);
-};
-process.title = "browser";
-process.browser = true;
-process.env = {};
-process.argv = [];
-process.version = ""; // empty string to avoid regexp issues
-process.versions = {};
-function noop() {}
-process.on = noop;
-process.addListener = noop;
-process.once = noop;
-process.off = noop;
-process.removeListener = noop;
-process.removeAllListeners = noop;
-process.emit = noop;
-process.prependListener = noop;
-process.prependOnceListener = noop;
-process.listeners = function(name) {
-    return [];
-};
-process.binding = function(name) {
-    throw new Error("process.binding is not supported");
-};
-process.cwd = function() {
-    return "/";
-};
-process.chdir = function(dir) {
-    throw new Error("process.chdir is not supported");
-};
-process.umask = function() {
-    return 0;
-};
-
 },{}],"3ILQE":[function(require,module,exports) {
 var global = arguments[3];
 (function(a, b) {
@@ -7091,35 +7206,35 @@ var _roomplannerHelper = require("./helpers/RoomplannerHelper");
 ///** BlueprintJS core application. */
 class BlueprintJS {
     /**
-     * Creates an instance of BlueprintJS. This is the entry point for the application
-     *
-     * @param {Object} - options The initialization options.
-     * @param {string} options.floorplannerElement - Id of the html element to use as canvas. Needs to exist in the html
-     * @param {string} options.threeElement - Id of the html element to use as canvas. Needs to exist in the html and should be #idofhtmlelement
-     * @param {string} options.threeCanvasElement - Id of the html element to use as threejs-canvas. This is created automatically
-     * @param {string} options.textureDir - path to texture directory. No effect
-     * @param {boolean} options.widget - If widget mode then disable the controller from interactions
-     * @example
-     * let blueprint3d = new BP3DJS.BlueprintJS(opts);
-     */ constructor(options){
+   * Creates an instance of BlueprintJS. This is the entry point for the application
+   *
+   * @param {Object} - options The initialization options.
+   * @param {string} options.floorplannerElement - Id of the html element to use as canvas. Needs to exist in the html
+   * @param {string} options.threeElement - Id of the html element to use as canvas. Needs to exist in the html and should be #idofhtmlelement
+   * @param {string} options.threeCanvasElement - Id of the html element to use as threejs-canvas. This is created automatically
+   * @param {string} options.textureDir - path to texture directory. No effect
+   * @param {boolean} options.widget - If widget mode then disable the controller from interactions
+   * @example
+   * let blueprint3d = new BP3DJS.BlueprintJS(opts);
+   */ constructor(options){
         (0, _configuration.Configuration).setValue((0, _configuration.configDimUnit), (0, _constants.dimCentiMeter));
         // console.log('BLUEPRINT JS :: OPTIONS ::: ', options);
         /**
-         * @property {Object} options
-         * @type {Object}
-         **/ this.options = options;
+     * @property {Object} options
+     * @type {Object}
+     **/ this.options = options;
         /**
-         * @property {Model} model
-         * @type {Model}
-         **/ this.model = new (0, _model.Model)(options.textureDir);
+     * @property {Model} model
+     * @type {Model}
+     **/ this.model = new (0, _model.Model)(options.textureDir);
         /**
-         * @property {Main} three
-         * @type {Main}
-         **/ // this.three = new Main(this.model, options.threeElement, options.threeCanvasElement, {});
+     * @property {Main} three
+     * @type {Main}
+     **/ // this.three = new Main(this.model, options.threeElement, options.threeCanvasElement, {});
         /**
-         * @property {Main} three
-         * @type {Main}
-         **/ let viewer3dOptions = this.options.viewer3d.viewer3dOptions || {};
+     * @property {Main} three
+     * @type {Main}
+     **/ let viewer3dOptions = this.options.viewer3d.viewer3dOptions || {};
         // console.log('OPTIONS ::: ', this.options);
         viewer3dOptions.resize = this.options.resize ? true : false;
         this.roomplanner = new (0, _viewer3D.Viewer3D)(this.model, options.viewer3d.id, viewer3dOptions);
@@ -7128,16 +7243,16 @@ class BlueprintJS {
         this.roomplanningHelper = new (0, _roomplannerHelper.RoomPlannerHelper)(this.model, this.model.floorplan, this.roomplanner);
         if (!options.widget) {
             /**
-             * @property {Floorplanner2D} floorplanner
-             * @type {Floorplanner2D}
-             **/ // this.floorplanner = new Floorplanner2D(options.floorplannerElement, this.model.floorplan);
+       * @property {Floorplanner2D} floorplanner
+       * @type {Floorplanner2D}
+       **/ // this.floorplanner = new Floorplanner2D(options.floorplannerElement, this.model.floorplan);
             let viewer2dOptions = this.options.viewer2d.viewer2dOptions || {};
             viewer2dOptions.resize = this.options.resize ? true : false;
             this.floorplanner = new (0, _viewer2D.Viewer2D)(options.viewer2d.id, this.model.floorplan, viewer2dOptions);
             this.floorplanningHelper = new (0, _floorplannerHelper.FloorPlannerHelper)(this.model.floorplan, this.floorplanner);
         }
         this.view_now = 3;
-        this.switchView();
+    // this.switchView();
     }
     switchView() {
         if (this.options.widget) return;
@@ -37797,9 +37912,13 @@ class Model extends (0, _three.EventDispatcher) {
         super();
         this.__floorplan = new (0, _floorplanJs.Floorplan)();
         this.__roomItems = [];
+        this.__svgData = [];
     }
     switchWireframe(flag) {
         this.scene.switchWireframe(flag);
+    }
+    loadSvgData(json) {
+        this.__svgData = json;
     }
     loadSerialized(json) {
         console.log("== loadSerialized ==");
@@ -37811,6 +37930,193 @@ class Model extends (0, _three.EventDispatcher) {
         });
         //      this.roomLoadingCallbacks.fire();
         var data = JSON.parse(json);
+        // data = {
+        //   floorplan: {
+        //     version: "2.0.1a",
+        //     corners: {
+        //       a31e81d3: {
+        //         x: 0,
+        //         y: 0,
+        //         elevation: 2.5,
+        //       },
+        //       "101940ce": {
+        //         x: 5,
+        //         y: 0,
+        //         elevation: 2.5,
+        //       },
+        //       fa70876b: {
+        //         x: 2.5,
+        //         y: 2.5,
+        //         elevation: 2.5,
+        //       },
+        //     },
+        //     walls: [
+        //       {
+        //         corner1: "a31e81d3",
+        //         corner2: "101940ce",
+        //         frontTexture: {
+        //           color: "#FFFFFF",
+        //           repeat: 300,
+        //           normalmap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_normal.jpg",
+        //           roughnessmap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_roughness.jpg",
+        //           colormap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_basecolor.jpg",
+        //           ambientmap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_ambientOcclusion.jpg",
+        //           bumpmap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_height.png",
+        //           emissive: "#000000",
+        //           reflective: 0.5,
+        //           shininess: 0.5,
+        //         },
+        //         backTexture: {
+        //           color: "#FFFFFF",
+        //           repeat: 300,
+        //           normalmap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_normal.jpg",
+        //           roughnessmap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_roughness.jpg",
+        //           colormap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_basecolor.jpg",
+        //           ambientmap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_ambientOcclusion.jpg",
+        //           bumpmap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_height.png",
+        //           emissive: "#000000",
+        //           reflective: 0.5,
+        //           shininess: 0.5,
+        //         },
+        //         wallType: "STRAIGHT",
+        //         a: {
+        //           x: 1000000000000000000000000000000,
+        //           y: 1000000000000000000000000000000,
+        //         },
+        //         b: { x: 0, y: 0 },
+        //         thickness: 0.2,
+        //       },
+        //       {
+        //         corner1: "101940ce",
+        //         corner2: "fa70876b",
+        //         frontTexture: {
+        //           color: "#FFFFFF",
+        //           repeat: 300,
+        //           normalmap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_normal.jpg",
+        //           roughnessmap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_roughness.jpg",
+        //           colormap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_basecolor.jpg",
+        //           ambientmap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_ambientOcclusion.jpg",
+        //           bumpmap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_height.png",
+        //           emissive: "#000000",
+        //           reflective: 0.5,
+        //           shininess: 0.5,
+        //         },
+        //         backTexture: {
+        //           color: "#FFFFFF",
+        //           repeat: 300,
+        //           normalmap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_normal.jpg",
+        //           roughnessmap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_roughness.jpg",
+        //           colormap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_basecolor.jpg",
+        //           ambientmap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_ambientOcclusion.jpg",
+        //           bumpmap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_height.png",
+        //           emissive: "#000000",
+        //           reflective: 0.5,
+        //           shininess: 0.5,
+        //         },
+        //         wallType: "STRAIGHT",
+        //         a: { x: 0, y: 0 },
+        //         b: { x: 0, y: 0 },
+        //         thickness: 0.2,
+        //       },
+        //       {
+        //         corner1: "fa70876b",
+        //         corner2: "a31e81d3",
+        //         frontTexture: {
+        //           color: "#FFFFFF",
+        //           repeat: 300,
+        //           normalmap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_normal.jpg",
+        //           roughnessmap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_roughness.jpg",
+        //           colormap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_basecolor.jpg",
+        //           ambientmap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_ambientOcclusion.jpg",
+        //           bumpmap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_height.png",
+        //           emissive: "#000000",
+        //           reflective: 0.5,
+        //           shininess: 0.5,
+        //         },
+        //         backTexture: {
+        //           color: "#FFFFFF",
+        //           repeat: 300,
+        //           normalmap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_normal.jpg",
+        //           roughnessmap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_roughness.jpg",
+        //           colormap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_basecolor.jpg",
+        //           ambientmap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_ambientOcclusion.jpg",
+        //           bumpmap:
+        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_height.png",
+        //           emissive: "#000000",
+        //           reflective: 0.5,
+        //           shininess: 0.5,
+        //         },
+        //         wallType: "STRAIGHT",
+        //         a: { x: 0, y: 0 },
+        //         b: { x: 0, y: 0 },
+        //         thickness: 0.2,
+        //       },
+        //     ],
+        //     rooms: {
+        //       "a31e81d3,101940ce,fa70876b": { name: "A New Room" },
+        //     },
+        //     wallTextures: [],
+        //     floorTextures: {},
+        //     newFloorTextures: {
+        //       "101940ce,a31e81d3,fa70876b": {
+        //         color: "#FFFFFF",
+        //         emissive: "#181818",
+        //         repeat: 300,
+        //         ambientmap:
+        //           "textures/Floor/Marble_Tiles_001/Marble_Tiles_001_ambientOcclusion.jpg",
+        //         colormap:
+        //           "textures/Floor/Marble_Tiles_001/Marble_Tiles_001_basecolor.jpg",
+        //         roughnessmap:
+        //           "textures/Floor/Marble_Tiles_001/Marble_Tiles_001_roughness.jpg",
+        //         normalmap:
+        //           "textures/Floor/Marble_Tiles_001/Marble_Tiles_001_normal.jpg",
+        //         reflective: 0.5,
+        //         shininess: 0.5,
+        //       },
+        //     },
+        //     carbonSheet: {},
+        //     boundary: {
+        //       points: [],
+        //       style: {
+        //         type: "color",
+        //         color: "#00FF00",
+        //         repeat: 50,
+        //         colormap: null,
+        //       },
+        //     },
+        //     units: "m",
+        //   },
+        //   items: [],
+        // };
         console.log("= data", data);
         this.newDesign(data.floorplan, data.items);
         this.dispatchEvent({
@@ -103475,7 +103781,7 @@ module.exports = JSON.parse('{"Stylized_Stone_Floor_001":{"repeat":100,"ambientm
 module.exports = JSON.parse('{"Plain_White_Wall_001":{"repeat":200,"color":"#FFFFFF","normalmap":"./textures/Wall/Stone-Wall-015/Wall_Stone_015_normal.jpg","ambientmap":"./textures/Wall/Stone-Wall-015/Wall_Stone_015_ambientOcclusion.jpg","roughnessmap":"./textures/Wall/Stone-Wall-015/Wall_Stone_015_roughness.jpg"},"Concrete_Wall_005_SD":{"repeat":200,"colormap":"./textures/Wall/Concrete_Wall_005_SD/Concrete_Wall_005_BaseColor.jpg","normalmap":"./textures/Wall/Concrete_Wall_005_SD/Concrete_Wall_005_Normal.jpg","bumpmap":"./textures/Wall/Concrete_Wall_005_SD/Concrete_Wall_005_Height.png","ambientmap":"./textures/Wall/Concrete_Wall_005_SD/Concrete_Wall_005_AmbientOcclusion.jpg","roughnessmap":"./textures/Wall/Concrete_Wall_005_SD/Concrete_Wall_005_Roughness.jpg"},"Terracotta_Bricks_002":{"repeat":200,"normalmap":"./textures/Wall/Terracotta_Bricks_002/Bricks_Terracotta_002_normal.jpg","ambientmap":"./textures/Wall/Terracotta_Bricks_002/Bricks_Terracotta_002_ambientOcclusion.jpg","bumpmap":"./textures/Wall/Terracotta_Bricks_002/Bricks_Terracotta_002_height.png","roughnessmap":"./textures/Wall/Terracotta_Bricks_002/Bricks_Terracotta_002_roughness.jpg","colormap":"./textures/Wall/Terracotta_Bricks_002/Bricks_Terracotta_002_basecolor.jpg"},"Concrete-Wall-002":{"repeat":200,"colormap":"./textures/Wall/Concrete-Wall-002/Concrete_Wall_002_basecolor.jpg","bumpmap":"./textures/Wall/Concrete-Wall-002/Concrete_Wall_002_height.png","normalmap":"./textures/Wall/Concrete-Wall-002/Concrete_Wall_002_normal.jpg","roughnessmap":"./textures/Wall/Concrete-Wall-002/Concrete_Wall_002_roughness.jpg","ambientmap":"./textures/Wall/Concrete-Wall-002/Concrete_Wall_002_ambientocclusion.jpg"},"Concrete_016_SD":{"repeat":200,"bumpmap":"./textures/Wall/Concrete_016_SD/Concrete_016_height.png","ambientmap":"./textures/Wall/Concrete_016_SD/Concrete_016_ambientOcclusion.jpg","normalmap":"./textures/Wall/Concrete_016_SD/Concrete_016_normal.jpg","roughnessmap":"./textures/Wall/Concrete_016_SD/Concrete_016_roughness.jpg","colormap":"./textures/Wall/Concrete_016_SD/Concrete_016_baseColor.jpg"},"Concrete_Column_001_SD":{"repeat":200,"ambientmap":"./textures/Wall/Concrete_Column_001_SD/Concrete_Column_001_ambientOcclusion.jpg","normalmap":"./textures/Wall/Concrete_Column_001_SD/Concrete_Column_001_normal.jpg","bumpmap":"./textures/Wall/Concrete_Column_001_SD/Concrete_Column_001_height.png","roughnessmap":"./textures/Wall/Concrete_Column_001_SD/Concrete_Column_001_roughness.jpg","colormap":"./textures/Wall/Concrete_Column_001_SD/Concrete_Column_001_basecolor.jpg"},"Brick_Wall_017_SD":{"repeat":200,"normalmap":"./textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_normal.jpg","roughnessmap":"./textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_roughness.jpg","colormap":"./textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_basecolor.jpg","ambientmap":"./textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_ambientOcclusion.jpg","bumpmap":"./textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_height.png"},"Stone-Wall-015":{"repeat":200,"colormap":"./textures/Wall/Stone-Wall-015/Wall_Stone_015_basecolor.jpg","normalmap":"./textures/Wall/Stone-Wall-015/Wall_Stone_015_normal.jpg","ambientmap":"./textures/Wall/Stone-Wall-015/Wall_Stone_015_ambientOcclusion.jpg","bumpmap":"./textures/Wall/Stone-Wall-015/Wall_Stone_015_height.png","roughnessmap":"./textures/Wall/Stone-Wall-015/Wall_Stone_015_roughness.jpg"},"Stone_Wall_012_SD":{"repeat":200,"ambientmap":"./textures/Wall/Stone_Wall_012_SD/Stone_Wall_ambientOcclusion.jpg","colormap":"./textures/Wall/Stone_Wall_012_SD/Stone_Wall_basecolor.jpg","normalmap":"./textures/Wall/Stone_Wall_012_SD/Stone_Wall_normal.jpg","bumpmap":"./textures/Wall/Stone_Wall_012_SD/Stone_Wall_height.png","roughnessmap":"./textures/Wall/Stone_Wall_012_SD/Stone_Wall_roughness.jpg"},"Stylized-Sci-fi Wall-001":{"repeat":125,"normalmap":"./textures/Wall/Stylized-Sci-fi Wall-001/Stylized_Sci-fi_Wall_001_normal.jpg","ambientmap":"./textures/Wall/Stylized-Sci-fi Wall-001/Stylized_Sci-fi_Wall_001_ambientOcclusion.jpg","colormap":"./textures/Wall/Stylized-Sci-fi Wall-001/Stylized_Sci-fi_Wall_001_basecolor.jpg","roughnessmap":"./textures/Wall/Stylized-Sci-fi Wall-001/Stylized_Sci-fi_Wall_001_roughness.jpg","bumpmap":"./textures/Wall/Stylized-Sci-fi Wall-001/Stylized_Sci-fi_Wall_001_height.png"}}');
 
 },{}],"33piK":[function(require,module,exports) {
-module.exports = JSON.parse('{"floorplan":{"version":"2.0.1a","corners":{"71d4f128-ae80-3d58-9bd2-711c6ce6cdf2":{"x":0,"y":0,"elevation":2.5},"f90da5e3-9e0e-eba7-173d-eb0b071e838e":{"x":0,"y":5,"elevation":2.5},"da026c08-d76a-a944-8e7b-096b752da9ed":{"x":5,"y":5,"elevation":2.5},"4e3d65cb-54c0-0681-28bf-bddcc7bdb571":{"x":5,"y":0,"elevation":2.5}},"walls":[{"corner1":"71d4f128-ae80-3d58-9bd2-711c6ce6cdf2","corner2":"f90da5e3-9e0e-eba7-173d-eb0b071e838e","frontTexture":{"color":"#FFFFFF","repeat":300,"normalmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_normal.jpg","roughnessmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_roughness.jpg","colormap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_basecolor.jpg","ambientmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_ambientOcclusion.jpg","bumpmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_height.png"},"backTexture":{"repeat":200,"colormap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_basecolor.jpg","bumpmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_height.png","normalmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_normal.jpg","roughnessmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_roughness.jpg","ambientmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_ambientocclusion.jpg","color":"#FFFFFF"},"wallType":"STRAIGHT","a":{"x":-176.77669529663686,"y":176.7766952966369},"b":{"x":-176.7766952966369,"y":323.22330470336317},"thickness":0.2},{"corner1":"f90da5e3-9e0e-eba7-173d-eb0b071e838e","corner2":"da026c08-d76a-a944-8e7b-096b752da9ed","frontTexture":{"color":"#FFFFFF","repeat":300,"normalmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_normal.jpg","roughnessmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_roughness.jpg","colormap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_basecolor.jpg","ambientmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_ambientOcclusion.jpg","bumpmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_height.png"},"backTexture":{"repeat":200,"colormap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_basecolor.jpg","bumpmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_height.png","normalmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_normal.jpg","roughnessmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_roughness.jpg","ambientmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_ambientocclusion.jpg","color":"#FFFFFF"},"wallType":"STRAIGHT","a":{"x":176.7766952966369,"y":676.7766952966368},"b":{"x":323.22330470336317,"y":676.776695296637},"thickness":0.2},{"corner1":"da026c08-d76a-a944-8e7b-096b752da9ed","corner2":"4e3d65cb-54c0-0681-28bf-bddcc7bdb571","frontTexture":{"color":"#FFFFFF","repeat":300,"normalmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_normal.jpg","roughnessmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_roughness.jpg","colormap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_basecolor.jpg","ambientmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_ambientOcclusion.jpg","bumpmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_height.png"},"backTexture":{"repeat":200,"colormap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_basecolor.jpg","bumpmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_height.png","normalmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_normal.jpg","roughnessmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_roughness.jpg","ambientmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_ambientocclusion.jpg","color":"#FFFFFF"},"wallType":"STRAIGHT","a":{"x":676.7766952966368,"y":323.2233047033631},"b":{"x":676.776695296637,"y":176.77669529663686},"thickness":0.2},{"corner1":"4e3d65cb-54c0-0681-28bf-bddcc7bdb571","corner2":"71d4f128-ae80-3d58-9bd2-711c6ce6cdf2","frontTexture":{"color":"#FFFFFF","repeat":300,"normalmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_normal.jpg","roughnessmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_roughness.jpg","colormap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_basecolor.jpg","ambientmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_ambientOcclusion.jpg","bumpmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_height.png"},"backTexture":{"repeat":200,"colormap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_basecolor.jpg","bumpmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_height.png","normalmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_normal.jpg","roughnessmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_roughness.jpg","ambientmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_ambientocclusion.jpg","color":"#FFFFFF"},"wallType":"STRAIGHT","a":{"x":323.2233047033631,"y":-176.77669529663686},"b":{"x":176.77669529663686,"y":-176.7766952966369},"thickness":0.2}],"rooms":{"71d4f128-ae80-3d58-9bd2-711c6ce6cdf2,4e3d65cb-54c0-0681-28bf-bddcc7bdb571,da026c08-d76a-a944-8e7b-096b752da9ed,f90da5e3-9e0e-eba7-173d-eb0b071e838e":{"name":"A Room"}},"wallTextures":[],"floorTextures":{},"newFloorTextures":{"4e3d65cb-54c0-0681-28bf-bddcc7bdb571,71d4f128-ae80-3d58-9bd2-711c6ce6cdf2,da026c08-d76a-a944-8e7b-096b752da9ed,f90da5e3-9e0e-eba7-173d-eb0b071e838e":{"repeat":100,"roughnessmap":"textures/Floor/Terrazzo_Tiles_001/Terrazzo_Tiles_001_roughness.jpg","ambientmap":"textures/Floor/Terrazzo_Tiles_001/Terrazzo_Tiles_001_ambientOcclusion.jpg","normalmap":"textures/Floor/Terrazzo_Tiles_001/Terrazzo_Tiles_001_normal.jpg","colormap":"textures/Floor/Terrazzo_Tiles_001/Terrazzo_Tiles_001_basecolor.jpg","color":"#FFFFFF","emissive":"#000000","reflective":0.5,"shininess":0.5}},"carbonSheet":{},"units":"m"},"items":[]}');
+module.exports = JSON.parse('{"floorplan":{"version":"2.0.1a","corners":{"11":{"x":0,"y":0,"elevation":2.5},"12":{"x":0,"y":5,"elevation":2.5},"21":{"x":5,"y":5,"elevation":2.5},"22":{"x":5,"y":0,"elevation":2.5}},"walls":[{"corner1":"11","corner2":"12","frontTexture":{"color":"#FFFFFF","repeat":300,"normalmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_normal.jpg","roughnessmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_roughness.jpg","colormap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_basecolor.jpg","ambientmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_ambientOcclusion.jpg","bumpmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_height.png"},"backTexture":{"repeat":200,"colormap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_basecolor.jpg","bumpmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_height.png","normalmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_normal.jpg","roughnessmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_roughness.jpg","ambientmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_ambientocclusion.jpg","color":"#FFFFFF"},"wallType":"STRAIGHT","a":{"x":0,"y":0},"b":{"x":0,"y":0},"thickness":0.2},{"corner1":"12","corner2":"21","frontTexture":{"color":"#FFFFFF","repeat":300,"normalmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_normal.jpg","roughnessmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_roughness.jpg","colormap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_basecolor.jpg","ambientmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_ambientOcclusion.jpg","bumpmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_height.png"},"backTexture":{"repeat":200,"colormap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_basecolor.jpg","bumpmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_height.png","normalmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_normal.jpg","roughnessmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_roughness.jpg","ambientmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_ambientocclusion.jpg","color":"#FFFFFF"},"wallType":"STRAIGHT","a":{"x":0,"y":0},"b":{"x":0,"y":0},"thickness":0.2},{"corner1":"21","corner2":"22","frontTexture":{"color":"#FFFFFF","repeat":300,"normalmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_normal.jpg","roughnessmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_roughness.jpg","colormap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_basecolor.jpg","ambientmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_ambientOcclusion.jpg","bumpmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_height.png"},"backTexture":{"repeat":200,"colormap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_basecolor.jpg","bumpmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_height.png","normalmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_normal.jpg","roughnessmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_roughness.jpg","ambientmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_ambientocclusion.jpg","color":"#FFFFFF"},"wallType":"STRAIGHT","a":{"x":0,"y":0},"b":{"x":0,"y":0},"thickness":0.2},{"corner1":"22","corner2":"11","frontTexture":{"color":"#FFFFFF","repeat":300,"normalmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_normal.jpg","roughnessmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_roughness.jpg","colormap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_basecolor.jpg","ambientmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_ambientOcclusion.jpg","bumpmap":"textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_height.png"},"backTexture":{"repeat":200,"colormap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_basecolor.jpg","bumpmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_height.png","normalmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_normal.jpg","roughnessmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_roughness.jpg","ambientmap":"textures/Wall/Concrete-Wall-002/Concrete_Wall_002_ambientocclusion.jpg","color":"#FFFFFF"},"wallType":"STRAIGHT","a":{"x":0,"y":0},"b":{"x":0,"y":0},"thickness":0.2}],"rooms":{"newFloorTextures":{"name":"A Room"}},"wallTextures":[],"floorTextures":{},"newFloorTextures":{"newFloorTextures":{"repeat":100,"roughnessmap":"textures/Floor/Terrazzo_Tiles_001/Terrazzo_Tiles_001_roughness.jpg","ambientmap":"textures/Floor/Terrazzo_Tiles_001/Terrazzo_Tiles_001_ambientOcclusion.jpg","normalmap":"textures/Floor/Terrazzo_Tiles_001/Terrazzo_Tiles_001_normal.jpg","colormap":"textures/Floor/Terrazzo_Tiles_001/Terrazzo_Tiles_001_basecolor.jpg","color":"#FFFFFF","emissive":"#000000","reflective":0.5,"shininess":0.5}},"carbonSheet":{},"units":"m"},"items":[]}');
 
 },{}]},["1qVmH","8lqZg"], "8lqZg", "parcelRequire0845")
 
