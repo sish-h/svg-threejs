@@ -563,7 +563,7 @@ fps.start();
 let default_room = JSON.stringify(_designSimpleJson);
 let startY = 0;
 let panelWidths = 200;
-let uxInterfaceHeight = 290;
+let uxInterfaceHeight = 340;
 let subPanelsHeight = 460;
 let floor_textures = _floorTexturesJson; //['default'];
 let floor_texture_keys = Object.keys(floor_textures);
@@ -733,12 +733,12 @@ function loadSVGDesign(filedata) {
         var doc = parser.parseFromString(dataSvg, "image/svg+xml");
         var rulerObj = doc.querySelectorAll("#ruler line")[0];
         var rulerVal = 10 / Math.sqrt(Math.pow(rulerObj.getAttribute("x1") - rulerObj.getAttribute("x2"), 2) + Math.pow(rulerObj.getAttribute("y1") - rulerObj.getAttribute("y2"), 2));
-        var internObj = Array.prototype.slice.call(doc.querySelectorAll("#internals_x5F_sagamore line.st1"));
+        var exteriorObj = Array.prototype.slice.call(doc.querySelectorAll("#facade_x5F_sagamore line.st1"));
         var walls = [];
         var corners = {};
         // var room = "";
-        console.log("internObj", internObj.length);
-        for(var i = 0; i < internObj.length; i++){
+        console.log("exteriorObj", exteriorObj.length);
+        for(var i = 0; i < exteriorObj.length; i++){
             walls.push({
                 corner1: i + "1",
                 corner2: i + "2",
@@ -778,22 +778,22 @@ function loadSVGDesign(filedata) {
                 thickness: 0.2
             });
             corners[i + "1"] = {
-                x: internObj[i].getAttribute("x1") * rulerVal,
-                y: internObj[i].getAttribute("y1") * rulerVal,
+                x: exteriorObj[i].getAttribute("x1") * rulerVal,
+                y: exteriorObj[i].getAttribute("y1") * rulerVal,
                 elevation: 2.59
             };
             corners[i + "2"] = {
-                x: internObj[i].getAttribute("x2") * rulerVal,
-                y: internObj[i].getAttribute("y2") * rulerVal,
+                x: exteriorObj[i].getAttribute("x2") * rulerVal,
+                y: exteriorObj[i].getAttribute("y2") * rulerVal,
                 elevation: 2.59
             };
-        // if (i != internObj.length - 1) {
+        // if (i != exteriorObj.length - 1) {
         //   room += i + "1" + "," + i + "2" + ",";
         // } else {
         //   room += i + "1" + "," + i + "2";
         // }
         }
-        console.log("internObj len", internObj.length);
+        console.log("exteriorObj len", exteriorObj.length);
         // room = room.toString();
         var planData = {
             floorplan: {
@@ -1033,12 +1033,12 @@ if (!opts.widget) {
     settingsViewer3d = (0, _quicksettingsDefault.default).create(0, 0, "Viewer 3D", app_parent);
     settingsSelectedWall3D = (0, _quicksettingsDefault.default).create(0, 0, "Wall", app_parent);
     settingsSelectedRoom3D = (0, _quicksettingsDefault.default).create(0, 0, "Room", app_parent);
-    // uxInterface.addButton("Switch Viewer", switchViewer);
+    uxInterface.addButton("Switch Viewer", switchViewer);
     uxInterface.addHTML("Current View", "Floorplanning");
     uxInterface.addFileChooser("Load Design", "Load Design", ".blueprint3d", loadBlueprint3DDesign);
+    uxInterface.addButton("Save Design", saveBlueprint3DDesign);
     uxInterface.addFileChooser("Load SVG", "Load SVG", ".svg", loadSVGDesign);
     settingsViewer2d.hide();
-    uxInterface.addButton("Save Design", saveBlueprint3DDesign);
     // uxInterface.addButton("Export as GLTF", saveBlueprint3D);
     // uxInterface.addButton("Export Project (blueprint-py)", exportDesignAsPackage);
     uxInterface.addButton("Reset", blueprint3d.model.reset.bind(blueprint3d.model));
@@ -37936,194 +37936,6 @@ class Model extends (0, _three.EventDispatcher) {
         });
         //      this.roomLoadingCallbacks.fire();
         var data = JSON.parse(json);
-        // data = {
-        //   floorplan: {
-        //     version: "2.0.1a",
-        //     corners: {
-        //       a31e81d3: {
-        //         x: 0,
-        //         y: 0,
-        //         elevation: 2.5,
-        //       },
-        //       "101940ce": {
-        //         x: 5,
-        //         y: 0,
-        //         elevation: 2.5,
-        //       },
-        //       fa70876b: {
-        //         x: 2.5,
-        //         y: 2.5,
-        //         elevation: 2.5,
-        //       },
-        //     },
-        //     walls: [
-        //       {
-        //         corner1: "a31e81d3",
-        //         corner2: "101940ce",
-        //         frontTexture: {
-        //           color: "#FFFFFF",
-        //           repeat: 300,
-        //           normalmap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_normal.jpg",
-        //           roughnessmap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_roughness.jpg",
-        //           colormap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_basecolor.jpg",
-        //           ambientmap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_ambientOcclusion.jpg",
-        //           bumpmap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_height.png",
-        //           emissive: "#000000",
-        //           reflective: 0.5,
-        //           shininess: 0.5,
-        //         },
-        //         backTexture: {
-        //           color: "#FFFFFF",
-        //           repeat: 300,
-        //           normalmap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_normal.jpg",
-        //           roughnessmap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_roughness.jpg",
-        //           colormap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_basecolor.jpg",
-        //           ambientmap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_ambientOcclusion.jpg",
-        //           bumpmap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_height.png",
-        //           emissive: "#000000",
-        //           reflective: 0.5,
-        //           shininess: 0.5,
-        //         },
-        //         wallType: "STRAIGHT",
-        //         a: {
-        //           x: 1000000000000000000000000000000,
-        //           y: 1000000000000000000000000000000,
-        //         },
-        //         b: { x: 0, y: 0 },
-        //         thickness: 0.2,
-        //       },
-        //       {
-        //         corner1: "101940ce",
-        //         corner2: "fa70876b",
-        //         frontTexture: {
-        //           color: "#FFFFFF",
-        //           repeat: 300,
-        //           normalmap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_normal.jpg",
-        //           roughnessmap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_roughness.jpg",
-        //           colormap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_basecolor.jpg",
-        //           ambientmap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_ambientOcclusion.jpg",
-        //           bumpmap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_height.png",
-        //           emissive: "#000000",
-        //           reflective: 0.5,
-        //           shininess: 0.5,
-        //         },
-        //         backTexture: {
-        //           color: "#FFFFFF",
-        //           repeat: 300,
-        //           normalmap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_normal.jpg",
-        //           roughnessmap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_roughness.jpg",
-        //           colormap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_basecolor.jpg",
-        //           ambientmap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_ambientOcclusion.jpg",
-        //           bumpmap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_height.png",
-        //           emissive: "#000000",
-        //           reflective: 0.5,
-        //           shininess: 0.5,
-        //         },
-        //         wallType: "STRAIGHT",
-        //         a: { x: 0, y: 0 },
-        //         b: { x: 0, y: 0 },
-        //         thickness: 0.2,
-        //       },
-        //       {
-        //         corner1: "fa70876b",
-        //         corner2: "a31e81d3",
-        //         frontTexture: {
-        //           color: "#FFFFFF",
-        //           repeat: 300,
-        //           normalmap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_normal.jpg",
-        //           roughnessmap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_roughness.jpg",
-        //           colormap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_basecolor.jpg",
-        //           ambientmap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_ambientOcclusion.jpg",
-        //           bumpmap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_height.png",
-        //           emissive: "#000000",
-        //           reflective: 0.5,
-        //           shininess: 0.5,
-        //         },
-        //         backTexture: {
-        //           color: "#FFFFFF",
-        //           repeat: 300,
-        //           normalmap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_normal.jpg",
-        //           roughnessmap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_roughness.jpg",
-        //           colormap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_basecolor.jpg",
-        //           ambientmap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_ambientOcclusion.jpg",
-        //           bumpmap:
-        //             "textures/Wall/Brick_Wall_017_SD/Brick_Wall_017_height.png",
-        //           emissive: "#000000",
-        //           reflective: 0.5,
-        //           shininess: 0.5,
-        //         },
-        //         wallType: "STRAIGHT",
-        //         a: { x: 0, y: 0 },
-        //         b: { x: 0, y: 0 },
-        //         thickness: 0.2,
-        //       },
-        //     ],
-        //     rooms: {
-        //       "a31e81d3,101940ce,fa70876b": { name: "A New Room" },
-        //     },
-        //     wallTextures: [],
-        //     floorTextures: {},
-        //     newFloorTextures: {
-        //       "101940ce,a31e81d3,fa70876b": {
-        //         color: "#FFFFFF",
-        //         emissive: "#181818",
-        //         repeat: 300,
-        //         ambientmap:
-        //           "textures/Floor/Marble_Tiles_001/Marble_Tiles_001_ambientOcclusion.jpg",
-        //         colormap:
-        //           "textures/Floor/Marble_Tiles_001/Marble_Tiles_001_basecolor.jpg",
-        //         roughnessmap:
-        //           "textures/Floor/Marble_Tiles_001/Marble_Tiles_001_roughness.jpg",
-        //         normalmap:
-        //           "textures/Floor/Marble_Tiles_001/Marble_Tiles_001_normal.jpg",
-        //         reflective: 0.5,
-        //         shininess: 0.5,
-        //       },
-        //     },
-        //     carbonSheet: {},
-        //     boundary: {
-        //       points: [],
-        //       style: {
-        //         type: "color",
-        //         color: "#00FF00",
-        //         repeat: 50,
-        //         colormap: null,
-        //       },
-        //     },
-        //     units: "m",
-        //   },
-        //   items: [],
-        // };
-        console.log("= data", data);
         this.newDesign(data.floorplan, data.items);
         this.dispatchEvent({
             type: (0, _eventsJs.EVENT_LOADED),
