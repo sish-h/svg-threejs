@@ -1,14 +1,15 @@
 import { ElementsFactories } from "react-planner";
 
 const info = {
-  title: "wall",
-  tag: ["wall"],
+  title: "externalwall",
+  tag: ["externalwall"],
   description: "Wall with bricks or painted",
   image: require("./wall.png"),
   visibility: {
     catalog: true,
     layerElementsVisible: true,
   },
+  thickness: 20,
 };
 
 const textures = {
@@ -40,4 +41,4 @@ const textures = {
   },
 };
 
-export default ElementsFactories.WallFactory("wall", info, textures);
+export default ElementsFactories.WallFactory("externalwall", info, textures);
